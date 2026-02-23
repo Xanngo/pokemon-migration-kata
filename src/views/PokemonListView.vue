@@ -1,7 +1,24 @@
 <template>
   <v-container>
     <h1 class="mb-6">Pokemon List</h1>
-    <v-row>
+
+    <v-progress-linear
+      v-if="status === 'loading'"
+      indeterminate
+      color="primary"
+      class="mb-4"
+    />
+
+    <v-alert
+      v-else-if="status === 'error'"
+      type="error"
+      dismissible
+      class="mb-4"
+    >
+      {{ errorMessage }}
+    </v-alert>
+
+    <v-row v-else-if="status === 'success'">
       <v-col
         v-for="pokemon in pokemons"
         :key="pokemon.id"
@@ -29,7 +46,7 @@ export default Vue.extend({
   },
 
   computed: {
-    ...mapGetters("pokemon", ["pokemons"]),
+    ...mapGetters("pokemon", ["pokemons", "status", "errorMessage"]),
   },
 
   async mounted() {
