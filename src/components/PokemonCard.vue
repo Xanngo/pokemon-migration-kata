@@ -1,6 +1,6 @@
 <template>
   <v-card>
-    <v-card-title>{{ pokemon.name }}</v-card-title>
+    <v-card-title class="text-capitalize">{{ pokemon.name }}</v-card-title>
 
     <v-progress-linear
       v-if="detailStatus === 'loading'"
@@ -64,7 +64,6 @@ export default Vue.extend({
   },
 
   mounted(): void {
-    console.log("details", this.pokemon.details);
     if (this.pokemon.details === undefined) {
       this.$store.dispatch("pokemon/fetchPokemonDetail", this.pokemon.id);
     }
