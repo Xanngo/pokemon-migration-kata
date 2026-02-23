@@ -1,5 +1,43 @@
 <template>
-  <div class="about">
-    <h1>This is the list of pokemons page</h1>
-  </div>
+  <v-container>
+    <h1 class="mb-6">Pokemon List</h1>
+    <v-row>
+      <v-col
+        v-for="pokemon in pokemons"
+        :key="pokemon.id"
+        cols="12"
+        sm="6"
+        md="4"
+        lg="3"
+      >
+        <PokemonCard :pokemon="pokemon" />
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
+
+<script lang="ts">
+import Vue from "vue";
+import { mapGetters, mapActions } from "vuex";
+import PokemonCard from "@/components/PokemonCard.vue";
+
+export default Vue.extend({
+  name: "PokemonListView",
+
+  components: {
+    PokemonCard,
+  },
+
+  computed: {
+    ...mapGetters("pokemon", ["pokemons"]),
+  },
+
+  async mounted() {
+    await this.init();
+  },
+
+  methods: {
+    ...mapActions("pokemon", ["init"]),
+  },
+});
+</script>
