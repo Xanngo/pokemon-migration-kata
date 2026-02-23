@@ -16,3 +16,17 @@ export interface FetchPokemonsResult {
   pokemons: Pokemon[];
   hasNextPage: boolean;
 }
+
+export interface PokeApiPokemonDetailResponse {
+  id: number;
+  name: string;
+  height: number;
+  weight: number;
+  sprites: {
+    front_default: string | null;
+  };
+  types: Array<{
+    slot: number;
+    type: { name: string; url: string };
+  }>;
+}

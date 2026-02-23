@@ -9,4 +9,6 @@ export interface PokemonState {
   errorMessage: string;
   currentPage: number;
   hasNextPage: boolean;
+  detailStatusById: Record<number, FetchStatus>;
+  detailErrorMessageById: Record<number, string>;
 }

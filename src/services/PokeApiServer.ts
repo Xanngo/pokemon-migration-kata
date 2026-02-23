@@ -1,8 +1,36 @@
-import { FetchPokemonsResult, PokeApiResponse } from "@/types/api/pokemon";
-import { Pokemon } from "@/types/model/pokemon";
+import {
+  FetchPokemonsResult,
+  PokeApiPokemonDetailResponse,
+  PokeApiResponse,
+} from "@/types/api/pokemon";
+import { PokemonDetail } from "@/types/model/pokemon";
 
 export class PokeApiServer {
   private static readonly BASE_URL = "https://pokeapi.co/api/v2";
+
+  /**
+   * Fetches the details of a single pokemon by id
+   * @param id Pokemon id
+   * @returns Promise with pokemon detail
+   */
+  static async fetchPokemonById(id: number): Promise<PokemonDetail> {
+    const response = await fetch(`${this.BASE_URL}/pokemon/${id}`);
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch pokemon: ${response.statusText}`);
+    }
+
+    const data: PokeApiPokemonDetailResponse = await response.json();
+
+    return {
+      id: data.id,
+      name: data.name,
+      height: data.height,
+      weight: data.weight,
+      imageUrl: data.sprites.front_default,
+      types: data.types.map((t) => t.type.name),
+    };
+  }
 
   /**
    * Fetches a page of pokemons from the PokeAPI

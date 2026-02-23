@@ -1,7 +1,8 @@
+import Vue from "vue";
 import { Module } from "vuex";
 import { PokeApiServer } from "@/services/PokeApiServer";
 import { FetchStatus } from "@/types/common/fetchStatus";
-import { Pokemon } from "@/types/model/pokemon";
+import { Pokemon, PokemonDetail } from "@/types/model/pokemon";
 import { POKEMONS_PER_PAGE, PokemonState } from "@/types/store/pokemon";
 
 const pokemonModule: Module<PokemonState, unknown> = {
@@ -12,6 +13,8 @@ const pokemonModule: Module<PokemonState, unknown> = {
     errorMessage: "",
     currentPage: 1,
     hasNextPage: false,
+    detailStatusById: {},
+    detailErrorMessageById: {},
   }),
   getters: {
     pokemons: (state) => state.pokemons,
@@ -20,6 +23,11 @@ const pokemonModule: Module<PokemonState, unknown> = {
     currentPage: (state) => state.currentPage,
     hasNextPage: (state) => state.hasNextPage,
     hasPreviousPage: (state) => state.currentPage > 1,
+    detailStatusById: (state) => state.detailStatusById,
+    detailErrorMessageById: (state) => state.detailErrorMessageById,
+    getDetailStatus: (state) => (id: number) => state.detailStatusById[id],
+    getDetailErrorMessage: (state) => (id: number) =>
+      state.detailErrorMessageById[id],
   },
   mutations: {
     SET_POKEMONS(state, pokemons: Pokemon[]) {
@@ -36,6 +44,30 @@ const pokemonModule: Module<PokemonState, unknown> = {
     },
     SET_HAS_NEXT_PAGE(state, hasNextPage: boolean) {
       state.hasNextPage = hasNextPage;
+    },
+    SET_DETAIL_STATUS(
+      state,
+      { id, status }: { id: number; status: FetchStatus }
+    ) {
+      Vue.set(state.detailStatusById, id, status);
+    },
+    SET_DETAIL_ERROR_MESSAGE(
+      state,
+      { id, message }: { id: number; message: string }
+    ) {
+      Vue.set(state.detailErrorMessageById, id, message);
+    },
+    SET_POKEMON_DETAILS(
+      state,
+      { id, details }: { id: number; details: PokemonDetail }
+    ) {
+      const index = state.pokemons.findIndex((p) => p.id === id);
+      if (index !== -1) {
+        Vue.set(state.pokemons, index, {
+          ...state.pokemons[index],
+          details,
+        });
+      }
     },
   },
   actions: {
@@ -71,6 +103,24 @@ const pokemonModule: Module<PokemonState, unknown> = {
     async prevPage({ dispatch, state }) {
       if (state.currentPage > 1) {
         await dispatch("fetchPage", state.currentPage - 1);
+      }
+    },
+    async fetchPokemonDetail({ commit }, id: number) {
+      commit("SET_DETAIL_STATUS", { id, status: "loading" });
+      commit("SET_DETAIL_ERROR_MESSAGE", { id, message: "" });
+      try {
+        const details = await PokeApiServer.fetchPokemonById(id);
+        commit("SET_POKEMON_DETAILS", { id, details });
+        commit("SET_DETAIL_STATUS", { id, status: "success" });
+      } catch (error) {
+        commit("SET_DETAIL_STATUS", { id, status: "error" });
+        commit("SET_DETAIL_ERROR_MESSAGE", {
+          id,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Failed to load pokemon details",
+        });
       }
     },
   },
