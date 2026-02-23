@@ -17,7 +17,11 @@ const pokemonModule: Module<PokemonState, unknown> = {
     detailErrorMessageById: {},
   }),
   getters: {
-    pokemons: (state) => state.pokemons,
+    pokemons: (state) =>
+      state.pokemons.slice(
+        (state.currentPage - 1) * POKEMONS_PER_PAGE,
+        state.currentPage * POKEMONS_PER_PAGE
+      ),
     status: (state) => state.status,
     errorMessage: (state) => state.errorMessage,
     currentPage: (state) => state.currentPage,
@@ -30,8 +34,8 @@ const pokemonModule: Module<PokemonState, unknown> = {
       state.detailErrorMessageById[id],
   },
   mutations: {
-    SET_POKEMONS(state, pokemons: Pokemon[]) {
-      state.pokemons = pokemons;
+    APPEND_POKEMONS(state, pokemons: Pokemon[]) {
+      state.pokemons = [...state.pokemons, ...pokemons];
     },
     SET_STATUS(state, status: FetchStatus) {
       state.status = status;
@@ -74,13 +78,14 @@ const pokemonModule: Module<PokemonState, unknown> = {
     async fetchPage({ commit }, page: number) {
       commit("SET_STATUS", "loading");
       commit("SET_ERROR_MESSAGE", "");
+
       try {
         const offset = (page - 1) * POKEMONS_PER_PAGE;
         const { pokemons, hasNextPage } = await PokeApiServer.fetchPokemons(
           POKEMONS_PER_PAGE,
           offset
         );
-        commit("SET_POKEMONS", pokemons);
+        commit("APPEND_POKEMONS", pokemons);
         commit("SET_CURRENT_PAGE", page);
         commit("SET_HAS_NEXT_PAGE", hasNextPage);
         commit("SET_STATUS", "success");
@@ -92,18 +97,34 @@ const pokemonModule: Module<PokemonState, unknown> = {
         );
       }
     },
-    async init({ dispatch }) {
+    async init({ commit, dispatch, state }) {
+      if (state.pokemons.length >= POKEMONS_PER_PAGE) {
+        commit("SET_CURRENT_PAGE", 1);
+        return;
+      }
       await dispatch("fetchPage", 1);
     },
-    async nextPage({ dispatch, state }) {
+    async nextPage({ commit, dispatch, state }) {
+      const nextPage = state.currentPage + 1;
+
+      if (state.pokemons.length >= nextPage * POKEMONS_PER_PAGE) {
+        commit("SET_CURRENT_PAGE", nextPage);
+        return;
+      }
       if (state.hasNextPage) {
-        await dispatch("fetchPage", state.currentPage + 1);
+        await dispatch("fetchPage", nextPage);
       }
     },
-    async prevPage({ dispatch, state }) {
-      if (state.currentPage > 1) {
-        await dispatch("fetchPage", state.currentPage - 1);
+    async prevPage({ commit, dispatch, state }) {
+      if (state.currentPage <= 1) return;
+
+      const prevPage = state.currentPage - 1;
+
+      if (state.pokemons.length >= prevPage * POKEMONS_PER_PAGE) {
+        commit("SET_CURRENT_PAGE", prevPage);
+        return;
       }
+      await dispatch("fetchPage", prevPage);
     },
     async fetchPokemonDetail({ commit }, id: number) {
       commit("SET_DETAIL_STATUS", { id, status: "loading" });
