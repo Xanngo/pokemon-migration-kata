@@ -1,6 +1,12 @@
 <template>
   <v-card>
-    <v-card-title class="text-capitalize">{{ pokemon.name }}</v-card-title>
+    <v-card-title class="d-flex align-center">
+      <span class="text-capitalize flex-grow-1">{{ pokemon.name }}</span>
+      <FavouriteButton
+        :favourite="pokemon.isFavourite"
+        @toggle="toggleFavourite"
+      />
+    </v-card-title>
 
     <v-progress-linear
       v-if="detailStatus === 'loading'"
@@ -40,9 +46,14 @@
 <script lang="ts">
 import Vue, { PropType } from "vue";
 import { Pokemon } from "@/types/model/pokemon";
+import FavouriteButton from "@/components/FavouriteButton.vue";
 
 export default Vue.extend({
   name: "PokemonCard",
+
+  components: {
+    FavouriteButton,
+  },
 
   props: {
     pokemon: {
@@ -60,6 +71,12 @@ export default Vue.extend({
         this.$store.getters["pokemon/getDetailErrorMessage"](this.pokemon.id) ||
         ""
       );
+    },
+  },
+
+  methods: {
+    toggleFavourite(): void {
+      this.$store.dispatch("pokemon/toggleFavourite", this.pokemon.id);
     },
   },
 

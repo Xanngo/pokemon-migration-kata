@@ -73,6 +73,16 @@ const pokemonModule: Module<PokemonState, unknown> = {
         });
       }
     },
+    TOGGLE_FAVOURITE(state, id: number) {
+      const index = state.pokemons.findIndex((p) => p.id === id);
+      if (index !== -1) {
+        const pokemon = state.pokemons[index];
+        Vue.set(state.pokemons, index, {
+          ...pokemon,
+          isFavourite: !pokemon.isFavourite,
+        });
+      }
+    },
   },
   actions: {
     async fetchPage({ commit }, page: number) {
@@ -125,6 +135,9 @@ const pokemonModule: Module<PokemonState, unknown> = {
         return;
       }
       await dispatch("fetchPage", prevPage);
+    },
+    toggleFavourite({ commit }, id: number) {
+      commit("TOGGLE_FAVOURITE", id);
     },
     async fetchPokemonDetail({ commit }, id: number) {
       commit("SET_DETAIL_STATUS", { id, status: "loading" });

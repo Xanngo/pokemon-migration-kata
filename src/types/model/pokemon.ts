@@ -3,6 +3,7 @@ export interface Pokemon {
   name: string;
   url: string;
   details?: PokemonDetail;
+  isFavourite?: boolean;
 }
 
 export interface PokemonDetail {
