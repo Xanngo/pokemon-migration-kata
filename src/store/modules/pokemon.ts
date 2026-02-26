@@ -1,5 +1,6 @@
 import Vue from "vue";
 import { Module } from "vuex";
+import { FavouriteServer } from "@/services/FavouriteServer";
 import { PokeApiServer } from "@/services/PokeApiServer";
 import { FetchStatus } from "@/types/common/fetchStatus";
 import { Pokemon, PokemonDetail } from "@/types/model/pokemon";
@@ -13,6 +14,7 @@ const pokemonModule: Module<PokemonState, unknown> = {
     errorMessage: "",
     currentPage: 1,
     hasNextPage: false,
+    favouritePokemonIds: [],
     detailStatusById: {},
     detailErrorMessageById: {},
   }),
@@ -49,6 +51,9 @@ const pokemonModule: Module<PokemonState, unknown> = {
     SET_HAS_NEXT_PAGE(state, hasNextPage: boolean) {
       state.hasNextPage = hasNextPage;
     },
+    SET_FAVOURITE_POKEMON_IDS(state, ids: number[]) {
+      state.favouritePokemonIds = ids;
+    },
     SET_DETAIL_STATUS(
       state,
       { id, status }: { id: number; status: FetchStatus }
@@ -73,10 +78,9 @@ const pokemonModule: Module<PokemonState, unknown> = {
         });
       }
     },
-    TOGGLE_FAVOURITE(state, id: number) {
-      const index = state.pokemons.findIndex((p) => p.id === id);
+    TOGGLE_FAVOURITE(state, pokemon: Pokemon) {
+      const index = state.pokemons.findIndex((p) => p.id === pokemon.id);
       if (index !== -1) {
-        const pokemon = state.pokemons[index];
         Vue.set(state.pokemons, index, {
           ...pokemon,
           isFavourite: !pokemon.isFavourite,
@@ -85,7 +89,15 @@ const pokemonModule: Module<PokemonState, unknown> = {
     },
   },
   actions: {
-    async fetchPage({ commit }, page: number) {
+    async loadFavourites({ commit }) {
+      try {
+        const ids = await FavouriteServer.getFavouritePokemonIds();
+        commit("SET_FAVOURITE_POKEMON_IDS", ids);
+      } catch {
+        commit("SET_FAVOURITE_POKEMON_IDS", []);
+      }
+    },
+    async fetchPage({ commit, state }, page: number) {
       commit("SET_STATUS", "loading");
       commit("SET_ERROR_MESSAGE", "");
 
@@ -95,7 +107,12 @@ const pokemonModule: Module<PokemonState, unknown> = {
           POKEMONS_PER_PAGE,
           offset
         );
-        commit("APPEND_POKEMONS", pokemons);
+        const favouriteIds = state.favouritePokemonIds;
+        const pokemonsWithFavourites = pokemons.map((p) => ({
+          ...p,
+          isFavourite: favouriteIds.includes(p.id),
+        }));
+        commit("APPEND_POKEMONS", pokemonsWithFavourites);
         commit("SET_CURRENT_PAGE", page);
         commit("SET_HAS_NEXT_PAGE", hasNextPage);
         commit("SET_STATUS", "success");
@@ -108,6 +125,7 @@ const pokemonModule: Module<PokemonState, unknown> = {
       }
     },
     async init({ commit, dispatch, state }) {
+      await dispatch("loadFavourites");
       if (state.pokemons.length >= POKEMONS_PER_PAGE) {
         commit("SET_CURRENT_PAGE", 1);
         return;
@@ -136,8 +154,19 @@ const pokemonModule: Module<PokemonState, unknown> = {
       }
       await dispatch("fetchPage", prevPage);
     },
-    toggleFavourite({ commit }, id: number) {
-      commit("TOGGLE_FAVOURITE", id);
+    async toggleFavourite({ commit }, pokemon: Pokemon) {
+      commit("TOGGLE_FAVOURITE", pokemon);
+      const isNowFavourite = !pokemon.isFavourite;
+      try {
+        if (isNowFavourite) {
+          await FavouriteServer.addFavourite(pokemon.id);
+        } else {
+          await FavouriteServer.removeFavourite(pokemon.id);
+        }
+      } catch {
+        // Revert on API failure
+        commit("TOGGLE_FAVOURITE", pokemon);
+      }
     },
     async fetchPokemonDetail({ commit }, id: number) {
       commit("SET_DETAIL_STATUS", { id, status: "loading" });

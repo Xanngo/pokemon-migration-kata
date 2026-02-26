@@ -76,7 +76,7 @@ export default Vue.extend({
 
   methods: {
     toggleFavourite(): void {
-      this.$store.dispatch("pokemon/toggleFavourite", this.pokemon.id);
+      this.$store.dispatch("pokemon/toggleFavourite", this.pokemon);
     },
   },
 

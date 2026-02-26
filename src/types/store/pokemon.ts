@@ -9,6 +9,8 @@ export interface PokemonState {
   errorMessage: string;
   currentPage: number;
   hasNextPage: boolean;
+  /** Favourite pokemon ids loaded from the favourites API on init. */
+  favouritePokemonIds: number[];
   detailStatusById: Record<number, FetchStatus>;
   detailErrorMessageById: Record<number, string>;
 }

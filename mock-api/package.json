@@ -1,0 +1,14 @@
+{
+  "name": "pokemon-favourites-mock-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock API for persisting favourite pokemons (JSON file). Not part of the Kata.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
