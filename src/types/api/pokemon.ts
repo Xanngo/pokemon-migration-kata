@@ -13,7 +13,7 @@ export interface PokeApiResponse {
 }
 
 export interface FetchPokemonListResult {
-  pokemon: Pokemon[];
+  pokemonList: Pokemon[];
   hasNextPage: boolean;
 }
 

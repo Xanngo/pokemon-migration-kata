@@ -103,16 +103,15 @@ const pokemonModule: Module<PokemonState, unknown> = {
 
       try {
         const offset = (page - 1) * POKEMON_PER_PAGE;
-        const { pokemon, hasNextPage } = await PokeApiServer.fetchPokemonList(
-          POKEMON_PER_PAGE,
-          offset
-        );
+        const { pokemonList, hasNextPage } =
+          await PokeApiServer.fetchPokemonList(POKEMON_PER_PAGE, offset);
         const favouriteIds = state.favouritePokemonIds;
-        const pokemonWithFavourites = pokemon.map((p) => ({
-          ...p,
-          isFavourite: favouriteIds.includes(p.id),
-        }));
-        commit("APPEND_POKEMON_LIST", pokemonWithFavourites);
+
+        pokemonList.forEach((pokemon) => {
+          pokemon.isFavourite = favouriteIds.includes(pokemon.id);
+        });
+
+        commit("APPEND_POKEMON_LIST", pokemonList);
         commit("SET_CURRENT_PAGE", page);
         commit("SET_HAS_NEXT_PAGE", hasNextPage);
         commit("SET_STATUS", "success");

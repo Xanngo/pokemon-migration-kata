@@ -52,7 +52,7 @@ export class PokeApiServer {
 
     const data: PokeApiResponse = await response.json();
 
-    const pokemon = data.results.map((item) => {
+    const pokemonList = data.results.map((item) => {
       const urlParts = item.url.split("/");
       const id = parseInt(urlParts[urlParts.length - 2], 10);
       return {
@@ -63,7 +63,7 @@ export class PokeApiServer {
     });
 
     return {
-      pokemon,
+      pokemonList,
       hasNextPage: data.next !== null,
     };
   }
