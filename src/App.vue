@@ -17,7 +17,7 @@
 
       <v-tabs align-with-title>
         <v-tab to="/" exact>Home</v-tab>
-        <v-tab to="/pokemon">Pokemons</v-tab>
+        <v-tab to="/pokemon">Pokemon</v-tab>
         <v-tab to="/about">About</v-tab>
       </v-tabs>
     </v-app-bar>

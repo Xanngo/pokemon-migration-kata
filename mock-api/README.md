@@ -1,6 +1,6 @@
 # Favourites Mock API
 
-Mock REST API for persisting which pokemons are marked as favourite. Data is stored in `db.json` to simulate a simple database. **Not part of the Kata.**
+Mock REST API for persisting which pokemon are marked as favourite. Data is stored in `db.json` to simulate a simple database. **Not part of the Kata.**
 
 All operations use **only the pokemon id** (add and remove by pokemon id).
 

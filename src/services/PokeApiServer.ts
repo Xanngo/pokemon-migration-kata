@@ -1,5 +1,5 @@
 import {
-  FetchPokemonsResult,
+  FetchPokemonListResult,
   PokeApiPokemonDetailResponse,
   PokeApiResponse,
 } from "@/types/api/pokemon";
@@ -33,26 +33,26 @@ export class PokeApiServer {
   }
 
   /**
-   * Fetches a page of pokemons from the PokeAPI
-   * @param limit Number of pokemons per page
-   * @param offset Number of pokemons to skip
-   * @returns Promise with pokemons and whether there is a next page
+   * Fetches a page of pokemon from the PokeAPI
+   * @param limit Number of pokemon per page
+   * @param offset Number of pokemon to skip
+   * @returns Promise with pokemon and whether there is a next page
    */
-  static async fetchPokemons(
+  static async fetchPokemonList(
     limit: number,
     offset: number
-  ): Promise<FetchPokemonsResult> {
+  ): Promise<FetchPokemonListResult> {
     const response = await fetch(
       `${this.BASE_URL}/pokemon?limit=${limit}&offset=${offset}`
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch pokemons: ${response.statusText}`);
+      throw new Error(`Failed to fetch pokemon list: ${response.statusText}`);
     }
 
     const data: PokeApiResponse = await response.json();
 
-    const pokemons = data.results.map((item) => {
+    const pokemon = data.results.map((item) => {
       const urlParts = item.url.split("/");
       const id = parseInt(urlParts[urlParts.length - 2], 10);
       return {
@@ -63,7 +63,7 @@ export class PokeApiServer {
     });
 
     return {
-      pokemons,
+      pokemon,
       hasNextPage: data.next !== null,
     };
   }

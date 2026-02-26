@@ -12,8 +12,8 @@ export interface PokeApiResponse {
   results: PokemonListItem[];
 }
 
-export interface FetchPokemonsResult {
-  pokemons: Pokemon[];
+export interface FetchPokemonListResult {
+  pokemon: Pokemon[];
   hasNextPage: boolean;
 }
 

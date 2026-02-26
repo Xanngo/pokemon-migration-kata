@@ -4,12 +4,12 @@ import { FavouriteServer } from "@/services/FavouriteServer";
 import { PokeApiServer } from "@/services/PokeApiServer";
 import { FetchStatus } from "@/types/common/fetchStatus";
 import { Pokemon, PokemonDetail } from "@/types/model/pokemon";
-import { POKEMONS_PER_PAGE, PokemonState } from "@/types/store/pokemon";
+import { POKEMON_PER_PAGE, PokemonState } from "@/types/store/pokemon";
 
 const pokemonModule: Module<PokemonState, unknown> = {
   namespaced: true,
   state: (): PokemonState => ({
-    pokemons: [],
+    pokemon: [],
     status: "pending",
     errorMessage: "",
     currentPage: 1,
@@ -19,10 +19,10 @@ const pokemonModule: Module<PokemonState, unknown> = {
     detailErrorMessageById: {},
   }),
   getters: {
-    pokemons: (state) =>
-      state.pokemons.slice(
-        (state.currentPage - 1) * POKEMONS_PER_PAGE,
-        state.currentPage * POKEMONS_PER_PAGE
+    pokemonPage: (state) =>
+      state.pokemon.slice(
+        (state.currentPage - 1) * POKEMON_PER_PAGE,
+        state.currentPage * POKEMON_PER_PAGE
       ),
     status: (state) => state.status,
     errorMessage: (state) => state.errorMessage,
@@ -36,8 +36,8 @@ const pokemonModule: Module<PokemonState, unknown> = {
       state.detailErrorMessageById[id],
   },
   mutations: {
-    APPEND_POKEMONS(state, pokemons: Pokemon[]) {
-      state.pokemons = [...state.pokemons, ...pokemons];
+    APPEND_POKEMON_LIST(state, pokemon: Pokemon[]) {
+      state.pokemon = [...state.pokemon, ...pokemon];
     },
     SET_STATUS(state, status: FetchStatus) {
       state.status = status;
@@ -70,18 +70,18 @@ const pokemonModule: Module<PokemonState, unknown> = {
       state,
       { id, details }: { id: number; details: PokemonDetail }
     ) {
-      const index = state.pokemons.findIndex((p) => p.id === id);
+      const index = state.pokemon.findIndex((p) => p.id === id);
       if (index !== -1) {
-        Vue.set(state.pokemons, index, {
-          ...state.pokemons[index],
+        Vue.set(state.pokemon, index, {
+          ...state.pokemon[index],
           details,
         });
       }
     },
     TOGGLE_FAVOURITE(state, pokemon: Pokemon) {
-      const index = state.pokemons.findIndex((p) => p.id === pokemon.id);
+      const index = state.pokemon.findIndex((p) => p.id === pokemon.id);
       if (index !== -1) {
-        Vue.set(state.pokemons, index, {
+        Vue.set(state.pokemon, index, {
           ...pokemon,
           isFavourite: !pokemon.isFavourite,
         });
@@ -102,17 +102,17 @@ const pokemonModule: Module<PokemonState, unknown> = {
       commit("SET_ERROR_MESSAGE", "");
 
       try {
-        const offset = (page - 1) * POKEMONS_PER_PAGE;
-        const { pokemons, hasNextPage } = await PokeApiServer.fetchPokemons(
-          POKEMONS_PER_PAGE,
+        const offset = (page - 1) * POKEMON_PER_PAGE;
+        const { pokemon, hasNextPage } = await PokeApiServer.fetchPokemonList(
+          POKEMON_PER_PAGE,
           offset
         );
         const favouriteIds = state.favouritePokemonIds;
-        const pokemonsWithFavourites = pokemons.map((p) => ({
+        const pokemonWithFavourites = pokemon.map((p) => ({
           ...p,
           isFavourite: favouriteIds.includes(p.id),
         }));
-        commit("APPEND_POKEMONS", pokemonsWithFavourites);
+        commit("APPEND_POKEMON_LIST", pokemonWithFavourites);
         commit("SET_CURRENT_PAGE", page);
         commit("SET_HAS_NEXT_PAGE", hasNextPage);
         commit("SET_STATUS", "success");
@@ -120,13 +120,13 @@ const pokemonModule: Module<PokemonState, unknown> = {
         commit("SET_STATUS", "error");
         commit(
           "SET_ERROR_MESSAGE",
-          error instanceof Error ? error.message : "Failed to load pokemons"
+          error instanceof Error ? error.message : "Failed to load pokemon list"
         );
       }
     },
     async init({ commit, dispatch, state }) {
       await dispatch("loadFavourites");
-      if (state.pokemons.length >= POKEMONS_PER_PAGE) {
+      if (state.pokemon.length >= POKEMON_PER_PAGE) {
         commit("SET_CURRENT_PAGE", 1);
         return;
       }
@@ -135,7 +135,7 @@ const pokemonModule: Module<PokemonState, unknown> = {
     async nextPage({ commit, dispatch, state }) {
       const nextPage = state.currentPage + 1;
 
-      if (state.pokemons.length >= nextPage * POKEMONS_PER_PAGE) {
+      if (state.pokemon.length >= nextPage * POKEMON_PER_PAGE) {
         commit("SET_CURRENT_PAGE", nextPage);
         return;
       }
@@ -148,7 +148,7 @@ const pokemonModule: Module<PokemonState, unknown> = {
 
       const prevPage = state.currentPage - 1;
 
-      if (state.pokemons.length >= prevPage * POKEMONS_PER_PAGE) {
+      if (state.pokemon.length >= prevPage * POKEMON_PER_PAGE) {
         commit("SET_CURRENT_PAGE", prevPage);
         return;
       }

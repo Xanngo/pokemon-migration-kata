@@ -2,7 +2,7 @@
   "name": "pokemon-favourites-mock-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Mock API for persisting favourite pokemons (JSON file). Not part of the Kata.",
+  "description": "Mock API for persisting favourite pokemon (JSON file). Not part of the Kata.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

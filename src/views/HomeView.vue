@@ -19,7 +19,7 @@
               Explore the world of Pokemon and discover your favorites
             </p>
             <v-btn large color="primary" to="/pokemon" class="mt-4">
-              Explore Pokemons
+              Explore Pokemon
               <v-icon right>mdi-arrow-right</v-icon>
             </v-btn>
           </v-col>
@@ -66,7 +66,7 @@ export default Vue.extend({
         color: "primary",
       },
       {
-        title: "Pokemons",
+        title: "Pokemon",
         description: "Browse and like your favorite Pokemon",
         icon: "mdi-pokeball",
         route: "/pokemon",

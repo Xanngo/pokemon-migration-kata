@@ -21,7 +21,7 @@
     <template v-else-if="status === 'success'">
       <v-row>
         <v-col
-          v-for="pokemon in pokemons"
+          v-for="pokemon in pokemonPage"
           :key="pokemon.id"
           cols="12"
           sm="6"
@@ -67,7 +67,7 @@ export default Vue.extend({
 
   computed: {
     ...mapGetters("pokemon", [
-      "pokemons",
+      "pokemonPage",
       "status",
       "errorMessage",
       "currentPage",
